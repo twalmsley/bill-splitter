@@ -145,6 +145,42 @@
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
+    .tip-row {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .tip-row label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-sm);
+    }
+
+    .tip-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-tip {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 1;
+      min-width: calc(33.333% - var(--space-sm));
+    }
+
+    .btn-tip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(124, 110, 246, 0.1);
+    }
+
     .unallocated-bar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -338,23 +374,73 @@
     .friend-freeze {
       display: flex;
       align-items: center;
-      gap: var(--space-sm);
+      gap: var(--space-md);
       margin-bottom: var(--space-md);
     }
 
-    .friend-freeze input[type="checkbox"] {
-      width: 1.125rem;
-      height: 1.125rem;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .friend-freeze label {
-      font-size: 0.9rem;
-      color: var(--text-muted);
+    .freeze-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
       cursor: pointer;
       user-select: none;
+    }
+
+    .freeze-switch-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .freeze-switch-track {
+      position: relative;
+      width: 2.75rem;
+      height: 1.5rem;
+      flex-shrink: 0;
+      background: var(--border);
+      border-radius: 9999px;
+      transition: background 0.2s;
+    }
+
+    .freeze-switch-thumb {
+      position: absolute;
+      top: 0.2rem;
+      left: 0.2rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+
+    .freeze-switch-input:checked + .freeze-switch-track {
+      background: var(--accent);
+    }
+
+    .freeze-switch-input:checked + .freeze-switch-track .freeze-switch-thumb {
+      transform: translateX(1.25rem);
+    }
+
+    .freeze-switch-input:focus-visible + .freeze-switch-track {
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .freeze-icon {
+      display: inline-block;
+      font-size: 1.1rem;
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    .friend-card.frozen .freeze-icon {
+      opacity: 1;
+      color: var(--accent);
     }
 
     .friend-slider-wrap {
@@ -565,6 +651,14 @@
         <span>£</span>
         <input type="number" id="billTotal" placeholder="0.00" min="0" step="0.01" value="100">
       </div>
+      <div class="tip-row">
+        <label>Add tip</label>
+        <div class="tip-buttons">
+          <button type="button" class="btn btn-tip" data-tip="5">+5%</button>
+          <button type="button" class="btn btn-tip" data-tip="10">+10%</button>
+          <button type="button" class="btn btn-tip" data-tip="15">+15%</button>
+        </div>
+      </div>
     </div>
 
     <div class="unallocated-bar" id="unallocatedBar">
@@ -692,8 +786,11 @@
             <span class="friend-percent" data-id="${friend.id}">${friend.percent.toFixed(1)}%</span>
           </div>
           <div class="friend-freeze">
-            <input type="checkbox" class="friend-freeze-cb" id="freeze-${friend.id}" data-id="${friend.id}" ${friend.frozen ? 'checked' : ''}>
-            <label for="freeze-${friend.id}">Freeze</label>
+            <label class="freeze-switch" title="Freeze" aria-label="Freeze">
+              <input type="checkbox" class="freeze-switch-input friend-freeze-cb" id="freeze-${friend.id}" data-id="${friend.id}" ${friend.frozen ? 'checked' : ''}>
+              <span class="freeze-switch-track"><span class="freeze-switch-thumb"></span></span>
+              <span class="freeze-icon" aria-hidden="true">❄</span>
+            </label>
           </div>
           <div class="friend-slider-wrap">
             <input type="range" class="friend-slider" min="0" max="100" step="0.5" value="${friend.percent}" data-id="${friend.id}" ${friend.frozen ? 'disabled' : ''}>
@@ -837,6 +934,19 @@
       state.friends.forEach(f => updateFriendDisplay(f.id));
       renderUnallocated();
       saveState();
+    });
+
+    document.querySelectorAll('.btn-tip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tipPercent = Number(btn.dataset.tip) || 0;
+        const current = Number(state.billTotal) || 0;
+        const withTip = Math.round((current * (1 + tipPercent / 100)) * 100) / 100;
+        state.billTotal = withTip;
+        document.getElementById('billTotal').value = withTip;
+        state.friends.forEach(f => updateFriendDisplay(f.id));
+        renderUnallocated();
+        saveState();
+      });
     });
 
     document.getElementById('addFriend').addEventListener('click', () => {
