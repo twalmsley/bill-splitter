@@ -9,19 +9,35 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0f12;
-      --surface: #1a1a1f;
-      --surface-hover: #222228;
-      --border: #2d2d35;
-      --text: #e8e8ec;
-      --text-muted: #8b8b95;
+      --bg: #0c0c0f;
+      --bg-subtle: #12121a;
+      --surface: #18181f;
+      --surface-hover: #1f1f28;
+      --border: #2a2a34;
+      --border-focus: #3d3d4a;
+      --text: #eaeaf0;
+      --text-muted: #8888a0;
       --accent: #7c6ef6;
-      --accent-hover: #9185f8;
-      --success: #4ade80;
+      --accent-hover: #9589f7;
+      --accent-glow: rgba(124, 110, 246, 0.25);
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.1);
       --warning: #fbbf24;
-      --danger: #f87171;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --warning-bg: rgba(251, 191, 36, 0.1);
+      --danger: #f47272;
+      --danger-bg: rgba(244, 114, 114, 0.1);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-lg: 18px;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 2.5rem;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
+      --touch-min: 44px;
     }
 
     * {
@@ -30,113 +46,143 @@
       padding: 0;
     }
 
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: 'DM Sans', system-ui, sans-serif;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 2rem;
       line-height: 1.5;
+      padding: var(--space-lg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 110, 246, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(124, 110, 246, 0.06), transparent);
     }
 
     .container {
       max-width: 520px;
       margin: 0 auto;
+      width: 100%;
     }
 
-    h1 {
-      font-size: 1.75rem;
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.5rem, 5vw, 2rem);
       font-weight: 700;
-      margin-bottom: 0.25rem;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-xs);
+      color: var(--text);
     }
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 2rem;
+      font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+      max-width: 28ch;
+      margin: 0 auto;
     }
 
     .bill-section {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .bill-section:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 1px var(--border-focus);
     }
 
     .bill-section label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.5rem;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-sm);
     }
 
     .bill-input-wrap {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-sm);
     }
 
     .bill-input-wrap span {
       color: var(--text-muted);
-      font-size: 1.25rem;
+      font-size: 1.35rem;
+      font-weight: 500;
     }
 
     #billTotal {
       flex: 1;
+      min-width: 0;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.75rem 1rem;
-      font-size: 1.25rem;
+      padding: var(--space-md) var(--space-lg);
+      font-size: clamp(1.15rem, 4vw, 1.35rem);
       font-weight: 600;
       color: var(--text);
       font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     #billTotal:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(124, 110, 246, 0.2);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     .unallocated-bar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem 1.5rem;
-      margin-bottom: 1.5rem;
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: var(--space-md);
       flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .unallocated-bar.zero {
       border-color: var(--success);
-      background: rgba(74, 222, 128, 0.08);
+      background: var(--success-bg);
     }
 
     .unallocated-bar.over {
       border-color: var(--danger);
-      background: rgba(248, 113, 113, 0.08);
+      background: var(--danger-bg);
     }
 
     .unallocated-label {
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .unallocated-value {
-      font-size: 1.25rem;
+      font-size: clamp(1.1rem, 3.5vw, 1.3rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
     }
 
     .unallocated-value.zero {
@@ -153,28 +199,38 @@
 
     .friends-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
     }
 
     .friends-header h2 {
-      font-size: 1rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
     }
 
     .btn {
       font-family: inherit;
       font-size: 0.85rem;
-      font-weight: 500;
-      padding: 0.5rem 0.75rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      min-height: var(--touch-min);
       border: none;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-add {
@@ -206,17 +262,22 @@
     .friends-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-sm);
       flex-wrap: wrap;
+    }
+
+    .friends-list {
+      display: grid;
+      gap: var(--space-md);
     }
 
     .friend-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 0.75rem;
-      transition: border-color 0.15s, background 0.15s;
+      padding: var(--space-lg);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-sm);
     }
 
     .friend-card:hover {
@@ -225,7 +286,8 @@
 
     .friend-card.frozen {
       border-color: var(--accent);
-      background: rgba(124, 110, 246, 0.06);
+      background: linear-gradient(135deg, rgba(124, 110, 246, 0.08) 0%, rgba(124, 110, 246, 0.03) 100%);
+      box-shadow: 0 0 0 1px rgba(124, 110, 246, 0.2);
     }
 
     .friend-card.frozen .friend-slider-wrap input[type="range"] {
@@ -236,8 +298,8 @@
     .friend-row {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 0.75rem;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
     }
 
     .friend-name {
@@ -246,15 +308,18 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.5rem 0.75rem;
-      font-size: 0.95rem;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 1rem;
       color: var(--text);
       font-family: inherit;
+      min-height: var(--touch-min);
+      transition: border-color 0.2s;
     }
 
     .friend-name:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
     .friend-name::placeholder {
@@ -262,40 +327,119 @@
     }
 
     .friend-percent {
-      font-size: 0.9rem;
-      font-weight: 600;
-      min-width: 3.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-width: 3.75rem;
       text-align: right;
       font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .friend-freeze {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .friend-freeze input[type="checkbox"] {
+      width: 1.125rem;
+      height: 1.125rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .friend-freeze label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .friend-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .friend-slider-wrap input[type="range"] {
+      flex: 1;
+      height: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .friend-slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .friend-slider-wrap input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 6px var(--accent-glow);
+    }
+
+    .friend-slider-wrap input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .friend-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
     }
 
     .friend-amount-wrap {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: var(--space-xs);
     }
 
     .friend-amount-wrap span {
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
+      font-weight: 500;
     }
 
     .friend-amount-input {
-      width: 5rem;
-      font-size: 0.85rem;
+      width: 5.5rem;
+      font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
+      font-weight: 600;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.35rem 0.5rem;
+      padding: var(--space-sm) var(--space-md);
       color: var(--text);
       font-family: inherit;
       text-align: right;
+      min-height: var(--touch-min);
+      transition: border-color 0.2s;
     }
 
     .friend-amount-input:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
     .friend-amount-input:disabled {
@@ -303,97 +447,117 @@
       cursor: not-allowed;
     }
 
-    .friend-slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .friend-slider-wrap input[type="range"] {
-      flex: 1;
-      height: 6px;
-      -webkit-appearance: none;
-      appearance: none;
-      background: var(--border);
-      border-radius: 3px;
-    }
-
-    .friend-slider-wrap input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .friend-slider-wrap input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 0 4px rgba(124, 110, 246, 0.3);
-    }
-
-    .friend-slider-wrap input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-      border: none;
-    }
-
-    .friend-freeze {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .friend-freeze input[type="checkbox"] {
-      width: 1rem;
-      height: 1rem;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .friend-freeze label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .friend-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 0.5rem;
-    }
-
     .btn-remove {
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      min-height: var(--touch-min);
+      padding: var(--space-sm) var(--space-md);
     }
 
     .btn-remove:hover {
       color: var(--danger);
-      background: rgba(248, 113, 113, 0.1);
+      background: var(--danger-bg);
     }
 
     .empty-state {
       text-align: center;
-      padding: 2rem;
+      padding: var(--space-2xl);
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+    }
+
+    /* Tablet and up: slightly wider, more breathing room */
+    @media (min-width: 640px) {
+      body {
+        padding: var(--space-xl);
+      }
+
+      .container {
+        max-width: 560px;
+      }
+
+      .bill-section,
+      .unallocated-bar {
+        padding: var(--space-lg) var(--space-xl);
+      }
+
+      .friend-card {
+        padding: var(--space-lg) var(--space-xl);
+      }
+
+      .friends-actions .btn {
+        padding: var(--space-sm) var(--space-lg);
+      }
+    }
+
+    /* Desktop: comfortable max width, reduced padding for form */
+    @media (min-width: 1024px) {
+      body {
+        padding: var(--space-2xl) var(--space-xl);
+      }
+
+      .container {
+        max-width: 520px;
+      }
+
+      .page-header {
+        margin-bottom: var(--space-2xl);
+      }
+    }
+
+    /* Small phones: reduce padding, ensure full-width buttons stack */
+    @media (max-width: 380px) {
+      body {
+        padding: var(--space-md);
+      }
+
+      .friends-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .friends-actions {
+        flex-direction: column;
+      }
+
+      .friends-actions .btn {
+        width: 100%;
+      }
+
+      .friend-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .friend-amount-wrap {
+        justify-content: flex-end;
+      }
+
+      .btn-remove {
+        align-self: flex-end;
+      }
+    }
+
+    /* Prefer reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .btn:active {
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Bill Splitter</h1>
-    <p class="subtitle">Split a bill between friends and adjust shares with the sliders.</p>
+    <header class="page-header">
+      <h1>Bill Splitter</h1>
+      <p class="subtitle">Split a bill between friends and adjust shares with the sliders.</p>
+    </header>
 
     <div class="bill-section">
       <label for="billTotal">Total bill amount</label>
@@ -416,7 +580,7 @@
       </div>
     </div>
 
-    <div id="friendsList"></div>
+    <div id="friendsList" class="friends-list"></div>
   </div>
 
   <script>
