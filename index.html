@@ -295,6 +295,12 @@
       cursor: not-allowed;
     }
 
+    .btn-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+    }
+
     .friends-actions {
       display: flex;
       align-items: center;
@@ -662,15 +668,23 @@
     </div>
 
     <div class="unallocated-bar" id="unallocatedBar">
-      <span class="unallocated-label">Unallocated</span>
+      <span class="unallocated-label" id="unallocatedLabel">Paid</span>
       <span class="unallocated-value" id="unallocatedValue">£0.00</span>
     </div>
 
     <div class="friends-header">
       <h2>Split by person</h2>
       <div class="friends-actions">
-        <button type="button" class="btn btn-distribute" id="distributeEvenly" title="Split the remaining amount equally among unfrozen friends">Distribute evenly</button>
-        <button type="button" class="btn btn-add" id="addFriend">+ Add friend</button>
+        <button type="button" class="btn btn-distribute" id="distributeEvenly" title="Distribute evenly – split the remaining amount equally among unfrozen friends" aria-label="Distribute evenly">
+          <svg class="btn-icon btn-icon-distribute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 9h14M5 15h14"/>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-add" id="addFriend" title="Add friend" aria-label="Add friend">
+          <svg class="btn-icon btn-icon-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 11h6M19 8v6"/>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -746,8 +760,15 @@
     function renderUnallocated() {
       const bar = document.getElementById('unallocatedBar');
       const valueEl = document.getElementById('unallocatedValue');
+      const labelEl = document.getElementById('unallocatedLabel');
       const amount = unallocatedAmount();
       const percent = unallocatedPercent();
+
+      if (labelEl) {
+        if (Math.abs(percent) < 0.01) labelEl.textContent = 'Paid';
+        else if (percent < 0) labelEl.textContent = 'Overpaid';
+        else labelEl.textContent = 'Underpaid';
+      }
 
       valueEl.textContent = `${formatMoney(amount)} (${percent >= 0 ? '+' : ''}${percent.toFixed(1)}%)`;
       valueEl.className = 'unallocated-value';
@@ -800,7 +821,7 @@
               <span>£</span>
               <input type="number" class="friend-amount-input" data-id="${friend.id}" min="0" step="0.01" value="${friendAmount(friend.percent).toFixed(2)}" ${friend.frozen ? 'disabled' : ''}>
             </div>
-            ${canRemove ? `<button type="button" class="btn btn-remove" data-id="${friend.id}">Remove</button>` : ''}
+            ${canRemove ? `<button type="button" class="btn btn-remove" data-id="${friend.id}" title="Remove" aria-label="Remove"><svg class="btn-icon btn-icon-remove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>` : ''}
           </div>
         `;
 
@@ -865,7 +886,7 @@
 
       container.querySelectorAll('.btn-remove').forEach(btn => {
         btn.addEventListener('click', (e) => {
-          const id = e.target.dataset.id;
+          const id = e.currentTarget.dataset.id;
           state.friends = state.friends.filter(f => f.id !== id);
           renderFriends();
           renderUnallocated();
@@ -952,8 +973,13 @@
         const tipPercent = Number(btn.dataset.tip) || 0;
         const current = Number(state.billTotal) || 0;
         const withTip = Math.round((current * (1 + tipPercent / 100)) * 100) / 100;
+        if (withTip <= current) return;
         state.billTotal = withTip;
         document.getElementById('billTotal').value = withTip;
+        state.friends.forEach(f => {
+          const amountBeforeTip = (current * f.percent) / 100;
+          f.percent = current > 0 ? (amountBeforeTip / withTip) * 100 : 0;
+        });
         state.friends.forEach(f => updateFriendDisplay(f.id));
         renderUnallocated();
         saveState();
