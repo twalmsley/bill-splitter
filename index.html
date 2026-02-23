@@ -907,6 +907,17 @@
         f.percent = billTotal > 0 ? (amountPounds / billTotal) * 100 : 0;
       });
 
+      const totalAllocatedAmount = state.friends.reduce(
+        (sum, f) => sum + (billTotal * f.percent / 100),
+        0
+      );
+      const diff = billTotal - totalAllocatedAmount;
+      if (Math.abs(diff) > 0.0001 && unfrozen.length > 0) {
+        const first = unfrozen[0];
+        const firstAmount = billTotal * first.percent / 100;
+        first.percent = ((firstAmount + diff) / billTotal) * 100;
+      }
+
       renderFriends();
       renderUnallocated();
       saveState();
